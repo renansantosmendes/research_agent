@@ -36,7 +36,7 @@ def load_search_module(path: Path = SEARCH_SCRIPT) -> ModuleType:
     return module
 
 
-_SEARCH = load_search_module()
+SEARCH_MODULE = load_search_module()
 
 
 @tool
@@ -60,7 +60,7 @@ def search_arxiv(query: str, max_results: int = 5) -> str:
         A JSON list of papers, or a JSON object with an ``error`` key.
     """
     try:
-        papers = _SEARCH.search_arxiv(query, max_results)
+        papers = SEARCH_MODULE.search_arxiv(query, max_results)
     except (ValueError, OSError) as error:
         return json.dumps({"error": str(error)}, ensure_ascii=False)
     return json.dumps(papers, ensure_ascii=False)

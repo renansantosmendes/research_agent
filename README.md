@@ -57,8 +57,15 @@ Create a `.env` file in this folder with:
 
 ## Run
 
-Run a research from the terminal. The report is saved in `reports/`, and the
-agent's summary is printed:
+Start an interactive chat in the terminal. Type a topic or a question, and the agent
+shows each arXiv search as it runs. Follow-up questions keep the conversation.
+Type `exit` to leave:
+
+```bash
+python run_local.py
+```
+
+Or run one research and print the summary. The report is saved in `reports/`:
 
 ```bash
 python run_local.py "graph neural networks for time series" --max-results 5

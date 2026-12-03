@@ -6,7 +6,7 @@ from agent import tools
 
 def test_tool_returns_the_papers_as_json(monkeypatch):
     fake_papers = [{"arxiv_id": "2401.00001", "title": "A paper"}]
-    monkeypatch.setattr(tools._SEARCH, "search_arxiv", lambda query, max_results: fake_papers)
+    monkeypatch.setattr(tools.SEARCH_MODULE, "search_arxiv", lambda query, max_results: fake_papers)
 
     result = tools.search_arxiv.invoke({"query": "graphs", "max_results": 2})
 
@@ -26,7 +26,7 @@ def test_tool_returns_an_error_object_when_the_search_fails(monkeypatch):
         """
         raise ValueError("max_results must be between 1 and 25")
 
-    monkeypatch.setattr(tools._SEARCH, "search_arxiv", failing_search)
+    monkeypatch.setattr(tools.SEARCH_MODULE, "search_arxiv", failing_search)
 
     result = json.loads(tools.search_arxiv.invoke({"query": "graphs", "max_results": 99}))
 

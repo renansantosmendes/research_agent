@@ -1,8 +1,8 @@
 """Tests for the arXiv search script of the arxiv-research skill."""
 import pytest
+from skills_path import SEARCH_SCRIPT
 
 from agent.tools import load_search_module
-from skills_path import SEARCH_SCRIPT
 
 search = load_search_module(SEARCH_SCRIPT)
 
@@ -115,3 +115,8 @@ def test_command_line_reports_an_invalid_query(capsys):
 
     assert code == 1
     assert "must not be empty" in capsys.readouterr().err
+
+
+def test_fetch_refuses_non_https_urls():
+    with pytest.raises(ValueError, match="HTTPS"):
+        search.fetch_feed("http://export.arxiv.org/api/query")

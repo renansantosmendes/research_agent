@@ -11,7 +11,7 @@ import re
 import sys
 import urllib.parse
 import urllib.request
-import xml.etree.ElementTree as ElementTree
+from xml.etree import ElementTree
 from typing import Callable, Optional
 
 ARXIV_API_URL = "https://export.arxiv.org/api/query"
@@ -72,9 +72,13 @@ def fetch_feed(url: str, timeout: float = REQUEST_TIMEOUT_SECONDS) -> str:
 
     Raises
     ------
+    ValueError
+        If the URL does not use HTTPS.
     OSError
         If the network request fails or times out.
     """
+    if not url.startswith("https://"):
+        raise ValueError("only HTTPS URLs are allowed")
     request = urllib.request.Request(url, headers={"User-Agent": "research-agent/0.1"})
     with urllib.request.urlopen(request, timeout=timeout) as response:
         return response.read().decode("utf-8")
