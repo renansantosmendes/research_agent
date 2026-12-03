@@ -1,5 +1,5 @@
 [MAIN]
-init-hook='import sys; sys.path.append(".")'
+init-hook='import sys; sys.path.append("."); sys.path.append("skills/scientific-literature/scripts")'
 ignore=__pycache__,.venv
 
 [MESSAGES CONTROL]

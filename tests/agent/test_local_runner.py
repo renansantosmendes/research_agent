@@ -1,8 +1,8 @@
 """Tests for the terminal runner of the research agent."""
 
 import asyncio
+from collections.abc import AsyncIterator
 from pathlib import Path
-from typing import Any
 
 import pytest
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
@@ -34,9 +34,9 @@ class FakeAgent:
             The final text of the fake agent.
         """
         self.answer = answer
-        self.inputs: list[list[Any]] = []
+        self.inputs = []
 
-    async def astream(self, payload: dict, stream_mode: str, config: dict):
+    async def astream(self, payload: dict, stream_mode: str, config: dict) -> AsyncIterator[dict]:
         """Yield one tool-call update, one tool result, then the answer.
 
         Parameters
@@ -77,7 +77,7 @@ def _write_and_answer(folder: Path) -> FakeAgent:
     class WritingAgent(FakeAgent):
         """Fake agent that saves a report before it streams."""
 
-        async def astream(self, payload: dict, stream_mode: str, config: dict):
+        async def astream(self, payload: dict, stream_mode: str, config: dict) -> AsyncIterator[dict]:
             """Write the report, then stream as the base fake does.
 
             Parameters
@@ -141,7 +141,7 @@ def test_progress_lines_come_only_from_tool_calls():
 def test_run_turn_reports_progress_and_keeps_the_messages(flushes):
     agent = FakeAgent("Done.")
     history = [HumanMessage(content="graphs")]
-    progress: list[str] = []
+    progress = []
 
     answer = asyncio.run(local_runner.run_turn(agent, history, on_progress=progress.append))
 
@@ -159,9 +159,16 @@ def test_run_turn_reports_progress_and_keeps_the_messages(flushes):
 def test_chat_keeps_the_history_for_follow_up_questions(flushes):
     agent = FakeAgent("First answer.")
     lines = iter(["graphs", "and their applications", "exit"])
-    written: list[str] = []
+    written = []
 
     async def read_line() -> str:
+        """Return the next scripted line.
+
+        Returns
+        -------
+        str
+            The next line of the script.
+        """
         return next(lines)
 
     asyncio.run(local_runner.run_chat(agent, read_line, written.append))
@@ -178,9 +185,16 @@ def test_chat_keeps_the_history_for_follow_up_questions(flushes):
 def test_chat_skips_empty_lines_and_accepts_portuguese_exit(flushes):
     agent = FakeAgent("Answer.")
     lines = iter(["   ", "sair"])
-    written: list[str] = []
+    written = []
 
     async def read_line() -> str:
+        """Return the next scripted line.
+
+        Returns
+        -------
+        str
+            The next line of the script.
+        """
         return next(lines)
 
     asyncio.run(local_runner.run_chat(agent, read_line, written.append))
