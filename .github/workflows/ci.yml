@@ -50,6 +50,7 @@ jobs:
             skills/arxiv-research/scripts/arxiv_search.py
             skills/scientific-literature/SKILL.md
             skills/scientific-literature/scripts/literature_search.py
+            skills/scientific-literature/scripts/pdf_reader.py
             reports/.gitkeep
             requirements.txt
             requirements-dev.txt

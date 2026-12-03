@@ -110,7 +110,7 @@ download function, and the API tests use a fake agent.
 - Reports are written into `reports/`, and each run makes a new file. Add them to
   `.gitignore` if they should not be versioned.
 - The agent runs in the request, so a long research run keeps the HTTP request open.
-- The literature skill reads abstracts only. PDF text extraction is not in this version,
-  so `pdf_url` is returned for a later reading.
+- The literature skill reads the first 40 pages of open-access PDFs. Paywalled papers
+  are read by their abstract only.
 - DBLP sometimes answers automated requests with a verification page. The search reports
   that database as failed and keeps the others.

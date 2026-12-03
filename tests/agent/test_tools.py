@@ -79,3 +79,32 @@ def test_citations_tool_returns_the_total_and_the_dois(monkeypatch):
     payload = json.loads(tools.get_citations.invoke({"doi": "10.1/a"}))
 
     assert payload == fake
+
+
+def test_pdf_tool_returns_the_text_as_json(monkeypatch):
+    fake = {"url": "https://example.org/p.pdf", "text": "Methods", "truncated": False, "pages_read": 1, "pages_total": 1}
+    monkeypatch.setattr(tools.PDF_MODULE, "read_pdf", lambda url, max_chars: fake)
+
+    payload = json.loads(tools.read_paper_pdf.invoke({"url": "https://example.org/p.pdf"}))
+
+    assert payload == fake
+
+
+def test_pdf_tool_reports_a_failed_download(monkeypatch):
+    def failing(url: str, max_chars: int) -> None:
+        """Fail as a network error does.
+
+        Parameters
+        ----------
+        url : str
+            Ignored.
+        max_chars : int
+            Ignored.
+        """
+        raise OSError("connection reset")
+
+    monkeypatch.setattr(tools.PDF_MODULE, "read_pdf", failing)
+
+    payload = json.loads(tools.read_paper_pdf.invoke({"url": "https://example.org/p.pdf"}))
+
+    assert payload == {"error": "connection reset"}

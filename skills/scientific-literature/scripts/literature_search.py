@@ -15,17 +15,14 @@ Command line::
 import argparse
 import json
 import re
-import ssl
 import sys
 import urllib.parse
-import urllib.request
 from collections.abc import Callable
 from typing import Any, Optional
 
-import certifi
+from web_download import REQUEST_TIMEOUT_SECONDS, download_https
 
-REQUEST_TIMEOUT_SECONDS = 25
-USER_AGENT = "research-agent/0.1"
+MAX_JSON_BYTES = 10 * 1024 * 1024
 MIN_QUESTION_LENGTH = 3
 MAX_QUESTION_LENGTH = 300
 MIN_LIMIT = 1
@@ -71,12 +68,7 @@ def fetch_json(url: str, timeout: float = REQUEST_TIMEOUT_SECONDS) -> Any:
     OSError
         If the network request fails or times out.
     """
-    if not url.startswith("https://"):
-        raise ValueError("only HTTPS URLs are allowed")
-    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    context = ssl.create_default_context(cafile=certifi.where())
-    with urllib.request.urlopen(request, timeout=timeout, context=context) as response:
-        body = response.read()
+    body = download_https(url, MAX_JSON_BYTES, timeout)
     if body.lstrip().startswith(b"<"):
         raise ValueError(
             "the source answered with a web page, not JSON; it may be blocking "
@@ -608,4 +600,5 @@ def main(arguments: Optional[list[str]] = None) -> int:
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
     sys.exit(main())

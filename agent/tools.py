@@ -2,6 +2,7 @@
 
 import importlib.util
 import json
+import sys
 from pathlib import Path
 from types import ModuleType
 
@@ -39,6 +40,9 @@ def load_module(module_name: str, path: Path) -> ModuleType:
     ImportError
         If the file cannot be loaded as a module.
     """
+    scripts_folder = str(path.parent)
+    if scripts_folder not in sys.path:
+        sys.path.insert(0, scripts_folder)
     spec = importlib.util.spec_from_file_location(module_name, path)
     if spec is None or spec.loader is None:
         raise ImportError(f"cannot load the search script at {path}")
@@ -94,6 +98,10 @@ def search_arxiv(query: str, max_results: int = 5) -> str:
 
 
 LITERATURE_MODULE = load_module("literature_search", LITERATURE_SCRIPT)
+PDF_READER_SCRIPT = (
+    PROJECT_ROOT / "skills" / "scientific-literature" / "scripts" / "pdf_reader.py"
+)
+PDF_MODULE = load_module("pdf_reader", PDF_READER_SCRIPT)
 
 
 def _shorten_abstracts(result: dict) -> dict:
@@ -175,6 +183,33 @@ def get_citations(doi: str, direction: str = "citations", limit: int = 20) -> st
     """
     try:
         result = LITERATURE_MODULE.get_citations(doi, direction, limit)
+    except (ValueError, OSError) as error:
+        return json.dumps({"error": str(error)}, ensure_ascii=False)
+    return json.dumps(result, ensure_ascii=False)
+
+
+@tool
+def read_paper_pdf(url: str, max_chars: int = 12000) -> str:
+    """Download an open-access PDF and return its text in Markdown.
+
+    Use the pdf_url of a paper from search_literature. Only the first pages
+    are read. The result is a JSON object with the text, whether it was cut,
+    and how many pages were read. On failure it has an error key.
+
+    Parameters
+    ----------
+    url : str
+        The HTTPS link to the PDF.
+    max_chars : int
+        Maximum characters of text to return, from 1 to 40000.
+
+    Returns
+    -------
+    str
+        A JSON object with the paper text, or with an ``error`` key.
+    """
+    try:
+        result = PDF_MODULE.read_pdf(url, max_chars)
     except (ValueError, OSError) as error:
         return json.dumps({"error": str(error)}, ensure_ascii=False)
     return json.dumps(result, ensure_ascii=False)
