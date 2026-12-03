@@ -48,6 +48,8 @@ jobs:
             run_local.py
             skills/arxiv-research/SKILL.md
             skills/arxiv-research/scripts/arxiv_search.py
+            skills/scientific-literature/SKILL.md
+            skills/scientific-literature/scripts/literature_search.py
             reports/.gitkeep
             requirements.txt
             requirements-dev.txt
@@ -84,6 +86,9 @@ jobs:
           skill_file="skills/arxiv-research/SKILL.md"
           grep -q "^name: arxiv-research$" "$skill_file" || { echo "SKILL.md name must match the folder"; exit 1; }
           grep -q "^description: " "$skill_file" || { echo "SKILL.md needs a description"; exit 1; }
+          literature_file="skills/scientific-literature/SKILL.md"
+          grep -q "^name: scientific-literature$" "$literature_file" || { echo "SKILL.md name must match the folder"; exit 1; }
+          grep -q "^description: " "$literature_file" || { echo "SKILL.md needs a description"; exit 1; }
 
       - name: Check dependencies are pinned
         shell: bash
@@ -119,7 +124,7 @@ jobs:
         run: uv pip install --system -r requirements-dev.txt
 
       - name: Run pylint on the agent, the entry point and the skill script (strict)
-        run: python -m pylint agent run_local.py skills/arxiv-research/scripts
+        run: python -m pylint agent run_local.py skills/arxiv-research/scripts skills/scientific-literature/scripts
 
       - name: Run pylint on the tests
         # Test idioms: docstrings, fixture names and imports inside tests are relaxed.

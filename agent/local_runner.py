@@ -61,7 +61,8 @@ def format_tool_call(call: dict[str, Any]) -> str:
 
     Example
     -------
-    >>> format_tool_call({"name": "write_file", "args": {"file_path": "/a.md"}})
+    >>> call = {"name": "write_file", "args": {"file_path": "/a.md"}}
+    >>> format_tool_call(call)
     "  -> write_file(file_path='/a.md')"
     """
     arguments = ", ".join(
@@ -102,7 +103,7 @@ def progress_lines(update: dict[str, Any]) -> list[str]:
     list[str]
         One line for each tool call the agent made in this update.
     """
-    lines: list[str] = []
+    lines = []
     for node_update in update.values():
         if not isinstance(node_update, dict):
             continue
@@ -125,7 +126,7 @@ def new_messages(update: dict[str, Any]) -> list[BaseMessage]:
     list[BaseMessage]
         The messages, in the order the nodes produced them.
     """
-    messages: list[BaseMessage] = []
+    messages = []
     for node_update in update.values():
         if isinstance(node_update, dict):
             messages.extend(node_update.get("messages", []))
@@ -194,7 +195,7 @@ async def run_chat(
     write : Callable[[str], None]
         Prints one line of output.
     """
-    history: list[BaseMessage] = []
+    history = []
     write("Research agent. Type a topic or a question. Type 'exit' to leave.")
     while True:
         line = (await read_line()).strip()
@@ -336,7 +337,7 @@ def _run_one_topic(topic: str, max_results: int) -> int:
     except ValueError as error:
         print(f"Cannot start the agent: {error}")
         return 1
-    history: list[BaseMessage] = [HumanMessage(content=build_request(topic, max_results))]
+    history = [HumanMessage(content=build_request(topic, max_results))]
     answer = asyncio.run(run_turn(agent, history, on_progress=print))
     print(answer)
     for path in report_files():

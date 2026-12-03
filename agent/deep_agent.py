@@ -7,13 +7,15 @@ from langchain_openai import ChatOpenAI
 from langgraph.graph.state import CompiledStateGraph
 
 from agent.config import PROJECT_ROOT, AgentSettings, load_settings
-from agent.tools import search_arxiv
+from agent.tools import get_citations, search_arxiv, search_literature
 
 AGENT_NAME = "arxiv-research-agent"
 SKILLS_SOURCES = ["/skills/"]
 SYSTEM_PROMPT = (
-    "You are a research assistant. For a research topic, follow the arxiv-research "
-    "skill: search arXiv with search_arxiv, then save the report with write_file to "
+    "You are a research assistant. For a research topic on arXiv, follow the "
+    "arxiv-research skill. For a question that needs several databases, citations "
+    "or DOIs, follow the scientific-literature skill with search_literature and "
+    "get_citations. Save the report with write_file to "
     "/reports/<short-slug>.md before you answer. The write_file call is required; a "
     "report that exists only in the chat does not count. Cite only papers that "
     "search_arxiv returned. Your final answer is a short summary of the findings, "
@@ -58,7 +60,7 @@ def build_research_agent(
     backend = FilesystemBackend(root_dir=PROJECT_ROOT, virtual_mode=True)
     return create_deep_agent(
         model=model,
-        tools=[search_arxiv],
+        tools=[search_arxiv, search_literature, get_citations],
         system_prompt=SYSTEM_PROMPT,
         skills=SKILLS_SOURCES,
         permissions=PERMISSIONS,
