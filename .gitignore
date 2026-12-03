@@ -221,3 +221,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Research agent: generated reports (keep the folder with .gitkeep)
+reports/*
+!reports/.gitkeep
